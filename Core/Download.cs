@@ -40,11 +40,12 @@ public static class Download
         {
             foreach (var arg in args) start.ArgumentList.Add(arg);
         }
+        var nameTemplate = o.Audio ? "%(title).130B [%(id)s] (audio).%(ext)s" : "%(title).130B [%(id)s].%(ext)s";
         Add("--ignore-config", "--compat-options", "no-certifi", "--no-cache-dir", "--no-remote-components", "--newline", "--progress",
             "--no-colors", "--ignore-errors", "--no-abort-on-error", "--no-overwrites", "--windows-filenames",
             "--retries", "0", "--extractor-retries", "0", "--fragment-retries", "0", "--socket-timeout", "20",
             "--ffmpeg-location", engine.Ffmpeg, "--js-runtimes", "deno:" + engine.Deno,
-            "--paths", o.Folder, "-o", (o.Subfolder ? "%(playlist_title,channel|YouTube).70B/" : "") + "%(title).130B [%(id)s].%(ext)s",
+            "--paths", o.Folder, "-o", (o.Subfolder ? "%(playlist_title,channel|YouTube).70B/" : "") + nameTemplate,
             "--progress-template", "download:PROGRESS|%(info.title)s|%(progress._percent_str)s|%(progress._speed_str)s|%(progress._eta_str)s|%(info.playlist_index)s|%(info.playlist_count)s",
             "--print", "after_move:DONE|%(id)s",
             o.Collection ? "--yes-playlist" : "--no-playlist");
