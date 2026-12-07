@@ -1,0 +1,45 @@
+name: NetVid Diagnostics
+on:
+  workflow_dispatch:
+    inputs:
+      attach_to_beta:
+        description: Attach the diagnostic EXE and checksum to the NetVid beta
+        type: boolean
+        default: false
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet publish Diagnostics -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -o diagnostics-artifacts
+      - name: Run the diagnostic and check the report
+        shell: pwsh
+        run: |
+          & ./diagnostics-artifacts/NetVid-Diagnostics.exe --auto
+          if ($LASTEXITCODE -ne 0) { throw "Diagnostics returned $LASTEXITCODE" }
+          $report = Get-ChildItem diagnostics-artifacts/NetVid-Diagnostics-*.txt
+          $text = Get-Content -Raw $report
+          foreach ($marker in @('Google', 'Direct YouTube test:', 'Component setup:', 'yt-dlp extraction:')) {
+              if (!$text.Contains($marker)) { throw "Missing report section: $marker" }
+          }
+          if ($text -match 'https?://' -or $text -match 'youtube\.com/watch\?' -or $text -match 'BaW_jenozKc') {
+              throw 'The report exposed a URL or video ID'
+          }
+          $hash = (Get-FileHash diagnostics-artifacts/NetVid-Diagnostics.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  NetVid-Diagnostics.exe" | Set-Content -Encoding ascii diagnostics-artifacts/NetVid-Diagnostics-SHA256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NetVid-Diagnostics
+          path: |
+            diagnostics-artifacts/NetVid-Diagnostics.exe
+            diagnostics-artifacts/NetVid-Diagnostics-SHA256.txt
+      - if: inputs.attach_to_beta
+        run: gh release upload v0.1.0-beta.2 diagnostics-artifacts/NetVid-Diagnostics.exe diagnostics-artifacts/NetVid-Diagnostics-SHA256.txt
+        env:
+          GH_TOKEN: ${{ github.token }}
