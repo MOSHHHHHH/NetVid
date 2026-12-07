@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Reflection;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
@@ -7,6 +8,8 @@ namespace NetVid;
 internal sealed class MainWindow : Form
 {
     private static readonly string Home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NetVid");
+    private static readonly string CurrentVersion = typeof(MainWindow).Assembly
+        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion.Split('+')[0];
     private static readonly string DefaultFolder = Path.GetDirectoryName(Environment.ProcessPath)!;
     private static readonly string SettingsPath = Path.Combine(Home, "settings.json");
     private readonly HttpClient http = new() { Timeout = TimeSpan.FromMinutes(3) };
@@ -67,6 +70,7 @@ internal sealed class MainWindow : Form
     public MainWindow()
     {
         Text = "נטויד – NetVid";
+        Icon = Icon.ExtractAssociatedIcon(Environment.ProcessPath!);
         Font = new("Segoe UI", 11);
         RightToLeft = RightToLeft.Yes;
         RightToLeftLayout = true;
@@ -418,7 +422,7 @@ internal sealed class MainWindow : Form
         catch (Exception error) { Record("פתיחה", error); MessageBox.Show(this, "לא ניתן לפתוח את היעד.", Text); }
     }
     private void Record(string step, Exception error) =>
-        diagnostic = $"NetVid 0.1.0-beta.1\r\nפעולה: {step}\r\nסוג תקלה: {error.GetType().Name}" +
+        diagnostic = $"NetVid {CurrentVersion}\r\nפעולה: {step}\r\nסוג תקלה: {error.GetType().Name}" +
             (error is HttpRequestException h && h.StatusCode is { } code ? $"\r\nHTTP {(int)code}" : "");
 
     private void Diagnostics()
@@ -449,7 +453,7 @@ internal sealed class MainWindow : Form
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
             timeout.CancelAfter(TimeSpan.FromSeconds(20));
             var release = await Task.Run(() => setup.Latest("MOSHHHHHH/NetVid", timeout.Token, true));
-            if (ReleaseVersion(release.Tag).CompareTo(ReleaseVersion("v0.1.0-beta.1")) <= 0)
+            if (ReleaseVersion(release.Tag).CompareTo(ReleaseVersion(CurrentVersion)) <= 0)
             {
                 if (manual) updateStatus.Text = "הגרסה מעודכנת.";
                 return;

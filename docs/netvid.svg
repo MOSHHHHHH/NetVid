@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">NetVid</title>
+  <path fill="#174840" d="M64 7c15 10 34 15 52 18v24c0 35-19 58-52 72C31 107 12 84 12 49V25c18-3 37-8 52-18Z"/>
+  <path fill="#78aa9d" d="M12 32c22 2 34 11 44 26 17-17 37-23 60-19v13c-22-4-40 3-57 22l-6 7-6-8C36 56 26 49 12 46Z"/>
+  <path fill="#fff" d="M54 46a3 3 0 0 1 5-3l29 18a4 4 0 0 1 0 7L59 86a3 3 0 0 1-5-3Z"/>
+</svg>

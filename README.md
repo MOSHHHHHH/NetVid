@@ -22,11 +22,19 @@ dotnet publish NetVid -c Release -r win-x64 --self-contained true -p:PublishSing
 Get-FileHash artifacts/NetVid.exe -Algorithm SHA256
 ```
 
+מקור סמל התוכנה הוא `docs/netvid.svg`. אפשר לחדש את קובץ סמל Windows באמצעות Inkscape ו־ImageMagick.
+
+```powershell
+inkscape docs/netvid.svg --export-width=256 --export-height=256 --export-filename=netvid-icon.png
+magick netvid-icon.png -define icon:auto-resize=256,128,64,48,32,24,16 NetVid/NetVid.ico
+Remove-Item netvid-icon.png
+```
+
 תיוג גרסה בדפוס `v*` מפעיל בנייה ובדיקת פתיחה ב־Windows ופרסום Pre-release. האתר מוגש מתיקיית `docs` בענף `main`.
 
 ## מגבלות הבטא ובדיקה בנטפרי
 
-- בגרסת `v0.1.0-beta.1`, השתמשו בתיקיות נפרדות לווידאו ולשמע. במקרים מסוימים, כשממירים לשמע באותה תיקייה, yt-dlp עלול לזהות קובץ וידאו קיים כקובץ ביניים ולמחוק אותו לאחר ההמרה. התיקון נמצא בענף `main`.
+- בגרסת `v0.1.0-beta.1`, השתמשו בתיקיות נפרדות לווידאו ולשמע. במקרים מסוימים, כשממירים לשמע באותה תיקייה, yt-dlp עלול לזהות קובץ וידאו קיים כקובץ ביניים ולמחוק אותו לאחר ההמרה. התיקון כלול החל מגרסת `v0.1.0-beta.2`.
 
 - זמינות חיפוש Google תלויה בדף שגוגל מחזירה. במקרה של CAPTCHA, שגיאה או דף בלתי נתמך, השתמשו בכפתור החיפוש בדפדפן.
 - היישום שומר על אימות TLS, משתמש במאגר תעודות המערכת של Windows ובתצורת הרשת הקיימת. HTTP 418 מסווג כחסימה מוערכת. בחלק מהכשלים yt-dlp מדווח על בעיה בלי קוד HTTP, ולכן הסיווג עשוי להיות כללי.
