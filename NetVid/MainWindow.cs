@@ -325,7 +325,7 @@ internal sealed class MainWindow : Form
         SetRow(row, "מוריד • " + Search.Key(job.Url));
         try
         {
-            var progress = new Progress<string>(line =>
+            IProgress<string> progress = new Progress<string>(line =>
             {
                 if (IsDisposed || row.Finished) return;
                 var fields = line.Split('|');

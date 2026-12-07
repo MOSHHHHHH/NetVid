@@ -40,7 +40,7 @@ public static class Download
         {
             foreach (var arg in args) start.ArgumentList.Add(arg);
         }
-        Add("--ignore-config", "--no-cache-dir", "--no-remote-components", "--newline", "--progress",
+        Add("--ignore-config", "--compat-options", "no-certifi", "--no-cache-dir", "--no-remote-components", "--newline", "--progress",
             "--no-colors", "--ignore-errors", "--no-abort-on-error", "--no-overwrites", "--windows-filenames",
             "--retries", "0", "--extractor-retries", "0", "--fragment-retries", "0", "--socket-timeout", "20",
             "--ffmpeg-location", engine.Ffmpeg, "--js-runtimes", "deno:" + engine.Deno,
