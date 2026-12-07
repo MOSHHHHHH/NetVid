@@ -7,7 +7,7 @@ SIGNATURE = bytes.fromhex("8b1202b96a612038727b930214d7a03213f5b9e6efae3318ee3b2
 FORBIDDEN = {"yt-dlp.exe", "ffmpeg.exe", "ffprobe.exe", "deno.exe", "node.exe", "bun.exe", "qjs.exe"}
 
 with Path(sys.argv[1]).open("rb") as bundle:
-    apphost = bundle.read(1024 * 1024)
+    apphost = bundle.read()
     signature = apphost.index(SIGNATURE)
     manifest, = struct.unpack_from("<q", apphost, signature - 8)
     if manifest <= 0:
@@ -35,6 +35,6 @@ with Path(sys.argv[1]).open("rb") as bundle:
 
     names = {path.replace(chr(92), "/").rsplit("/", 1)[-1].lower() for path in paths}
     disallowed = names & FORBIDDEN
-    if disallowed or not {"netvid.dll", "core.dll", "coreclr.dll"} <= names:
+    if disallowed or not {"netvid.dll", "core.dll", "system.private.corelib.dll"} <= names:
         raise SystemExit(f"Unexpected bundle entries: {sorted(disallowed)}")
     print(f"Verified {len(paths)} bundled entries: self-contained NetVid without downloader executables.")
