@@ -1,0 +1,18 @@
+name: דיווח על תקלה
+description: דווחו על בעיה בנטויד
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: גרסת Windows, גרסת נטויד ושלבים לשחזור
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: מה ציפיתם שיקרה ומה קרה בפועל?
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: דוח אבחון מתוך נטויד
+      description: לפני השליחה, הסירו פרטים אישיים ונתיבים פרטיים.
