@@ -24,6 +24,7 @@ internal sealed class MainWindow : Form
     private readonly Label updateStatus = new() { AutoSize = true };
     private readonly Label destination = new() { AutoSize = true, MaximumSize = new(580, 0) };
     private readonly Button retry = ButtonOf("נסה שוב");
+    private readonly Button previous = ButtonOf("שימוש זמני בגרסה הקודמת");
     private readonly ComboBox mode = Choice("וידאו", "שמע");
     private readonly ComboBox quality = Choice("מיטבית", "2160", "1080", "720", "480", "360");
     private readonly CheckBox collection = Check("הורדת פלייליסט או ערוץ");
@@ -94,15 +95,20 @@ internal sealed class MainWindow : Form
             more, ButtonOf("ביטול חיפוש", () => searchCancellation?.Cancel()), browser, searchStatus), 0, 4);
         root.Controls.Add(downloads, 0, 5);
         root.Controls.Add(RowOf(ButtonOf("ביטול הורדה נבחרת", CancelSelected), ButtonOf("ביטול כל התור", CancelAll), progressBar, progressText), 0, 6);
-        root.Controls.Add(RowOf(status, retry, ButtonOf("פרטי תקלה", Diagnostics)), 0, 7);
+        root.Controls.Add(RowOf(status, retry, previous, ButtonOf("פרטי תקלה", Diagnostics)), 0, 7);
         root.Controls.Add(RowOf(updateStatus, ButtonOf("בדיקת עדכון", () => _ = CheckUpdate(true)), install), 0, 8);
         retry.Hide();
+        previous.Hide();
         install.Hide();
         more.Enabled = browser.Enabled = false;
         action.Click += (_, _) => Act();
         more.Click += (_, _) => _ = Find(true);
         browser.Click += (_, _) => Launch(Search.Google(query).AbsoluteUri);
         retry.Click += (_, _) => _ = Prepare();
+        previous.Click += (_, _) =>
+        {
+            if (previous.Tag is Engine fallback) Activate(fallback, "מנוע ההורדה מוכן • גרסה קודמת");
+        };
         input.TextChanged += (_, _) => action.Text = Search.Link(input.Text) is null ? "חיפוש" : "הורדה";
         input.KeyDown += (_, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; Act(); } };
         downloads.SelectedIndexChanged += (_, _) => ShowProgress();
@@ -202,14 +208,21 @@ internal sealed class MainWindow : Form
         if (initializing || engine is not null) return;
         initializing = true;
         retry.Hide();
+        previous.Hide();
         status.Text = "מכין את מנוע ההורדה...";
         try
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
             timeout.CancelAfter(TimeSpan.FromMinutes(8));
-            engine = await Task.Run(() => setup.Prepare(timeout.Token));
-            status.Text = "מנוע ההורדה מוכן";
-            jobs.Ready();
+            var prepared = await Task.Run(() => setup.Prepare(timeout.Token));
+            if (prepared.PreviousYt)
+            {
+                status.Text = "עדכון המנוע נכשל. קיימת גרסה קודמת שאומתה.";
+                previous.Tag = prepared.Engine;
+                previous.Show();
+                retry.Show();
+            }
+            else Activate(prepared.Engine, "מנוע ההורדה מוכן");
         }
         catch (Exception error)
         {
@@ -219,6 +232,15 @@ internal sealed class MainWindow : Form
             retry.Show();
         }
         finally { initializing = false; }
+    }
+
+    private void Activate(Engine readyEngine, string message)
+    {
+        engine = readyEngine;
+        status.Text = message;
+        previous.Hide();
+        retry.Hide();
+        jobs.Ready();
     }
 
     private void Act()

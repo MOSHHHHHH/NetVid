@@ -17,6 +17,7 @@ jobs:
           dotnet-version: 10.0.x
       - run: dotnet run --project Tests -c Release
       - run: dotnet publish NetVid -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -o artifacts
+      - run: python tools/check_bundle.py artifacts/NetVid.exe
       - name: Check portable bundle and startup window
         shell: pwsh
         run: |
